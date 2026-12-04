@@ -15,6 +15,7 @@ const http = require('node:http');
 
 const { SerialPort } = require('serialport');
 const vbus = require('resol-vbus');
+const { registerUsedResource } = require('./lib/usedResources');
 
 const { Connection, TcpConnectionEndpoint } = vbus;
 
@@ -180,6 +181,7 @@ class VbusGw extends utils.Adapter {
         });
 
         await endpoint.start();
+        registerUsedResource(this, 'tcpPort', { port: Number(this.config.port) }).catch(() => {});
     }
 
     async openSerialPort(config) {
@@ -200,6 +202,7 @@ class VbusGw extends utils.Adapter {
                 },
             );
         });
+        registerUsedResource(this, 'serialPort', { port: config.path, baudRate: config.baudrate }).catch(() => {});
 
         port.on('error', err => {
             this.log.error(err);
@@ -265,7 +268,9 @@ class VbusGw extends utils.Adapter {
             socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');
         });
 
-        webServer.listen(this.config.discoveryPort);
+        webServer.listen(this.config.discoveryPort, () => {
+            registerUsedResource(this, 'tcpPort', { port: this.config.discoveryPort }).catch(() => {});
+        });
 
         this.log.info('Starting discovery broadcast service...');
 
@@ -287,7 +292,9 @@ class VbusGw extends utils.Adapter {
             }
         });
 
-        discoveryServer.bind(7053);
+        discoveryServer.bind(7053, () => {
+            registerUsedResource(this, 'udpPort', { port: 7053 }).catch(() => {});
+        });
     }
 
     /**

@@ -63,6 +63,10 @@ If you only want to connect to a single serial port it is recommended to configu
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (@GermanBluefox) The used serial ports and TCP/UDP ports are reported to js-controller 8, which warns when one is used twice
+
 ### 0.4.0 (2026-09-18) - 2026H2 maintenance release
 
 - (copilot) Adapter requires node.js >= 22 now
